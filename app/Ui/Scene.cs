@@ -80,7 +80,7 @@ internal sealed class Scene : IDisposable
         g.Restore(state);
         // Sign
         Fill(g, Ink, 78, 2, 100, 13); Fill(g, Frame / 40 % 6 == 0 ? Dark : Teal, 79, 3, 98, 11);
-        PixelFont.Draw(g, "RIVET'S DOCK", 87, 5, Frame / 40 % 6 == 0 ? Steel : Paper);
+        PixelFont.Draw(g, "2C UNLOCKER", 90, 5, Frame / 40 % 6 == 0 ? Steel : Paper);
         // Shelves of pads and power cells
         for (int side = 0; side < 2; side++)
         {

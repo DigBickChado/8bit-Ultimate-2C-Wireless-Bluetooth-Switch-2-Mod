@@ -1,4 +1,6 @@
-# Rivet's Pad Dock
+# 8Bitdo 2C Unlocker
+
+Unofficial. Not made, endorsed or supported by 8BitDo or Nintendo.
 
 A one-click Windows app for the 8BitDo Ultimate 2C Wireless (301B). All artwork, characters and music are original and generated in code.
 
@@ -8,7 +10,7 @@ A one-click Windows app for the 8BitDo Ultimate 2C Wireless (301B). All artwork,
 | Put original firmware back | Restores stock 1.09 from that same controller's own backup. |
 | Check the USB dongle | Reads the dongle's version. Updating it is left to 8BitDo's own software; if that is missing or still zipped, the app walks you through getting it. |
 
-Backups and logs are kept in `%USERPROFILE%\PadDock`. Backups contain pairing keys, so keep them private. Nothing there is ever deleted by the app.
+Backups and logs are kept in `%USERPROFILE%\PadDock` (the app's earlier name, kept so existing backups are still found). Backups contain pairing keys, so keep them private. Nothing there is ever deleted by the app.
 
 ## Safety
 
@@ -23,10 +25,10 @@ Backups and logs are kept in `%USERPROFILE%\PadDock`. Backups contain pairing ke
 ## Build and test
 
 ```powershell
-dotnet publish app/PadDock.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o build/PadDock
+dotnet publish app/PadDock.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "build/8Bitdo 2C Unlocker"
 dotnet run --project app/tests -c Release -- private/controller-original.bin <8BitDo 1.09 .dat>
 ```
 
-`PadDock.exe --demo` rehearses the screens without opening any USB device. Add `--no-software` to rehearse a PC without 8BitDo's software, or `--look-in <folder>` to search only that folder. Add `--online` to the tests to check the 1.09 download.
+`"8Bitdo 2C Unlocker.exe" --demo` rehearses the screens without opening any USB device. Add `--no-software` to rehearse a PC without 8BitDo's software, or `--look-in <folder>` to search only that folder. Add `--online` to the tests to check the 1.09 download.
 
 The update stream was documented by [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and [GalaxyXYZ888/8bitdo-ultimate-2c-battery](https://github.com/GalaxyXYZ888/8bitdo-ultimate-2c-battery) (MIT). The app links Pad8Lab code and is GPL-3.0-or-later.

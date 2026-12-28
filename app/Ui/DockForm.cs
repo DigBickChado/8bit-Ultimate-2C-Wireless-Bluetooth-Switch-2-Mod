@@ -21,7 +21,7 @@ internal sealed class DockForm : Form, IReporter
     public DockForm(string home, bool demo, FirmwareStore store)
     {
         _home = home; _demo = demo; _store = store; _scene.Demo = demo;
-        Text = "Rivet's Pad Dock  -  press M for music on/off"; BackColor = Color.Black; DoubleBuffered = true; KeyPreview = true;
+        Text = "8Bitdo 2C Unlocker  -  press M for music on/off"; BackColor = Color.Black; DoubleBuffered = true; KeyPreview = true;
         ClientSize = new Size(Scene.Width * 3, Scene.Height * 3); MinimumSize = new Size(Scene.Width + 40, Scene.Height + 60);
         StartPosition = FormStartPosition.CenterScreen;
         using (var icon = typeof(DockForm).Assembly.GetManifestResourceStream("PadDock.ico")!) Icon = new Icon(icon);
@@ -156,6 +156,7 @@ internal sealed class DockForm : Form, IReporter
         foreach (var process in Process.GetProcesses())
             using (process)
             {
+                if (process.Id == Environment.ProcessId) continue; // our own name starts with 8Bitdo too
                 var name = process.ProcessName;
                 if (name.StartsWith("8BitDo", StringComparison.OrdinalIgnoreCase)) return "PLEASE CLOSE 8BITDO'S SOFTWARE FIRST. IT CAN GET IN MY WAY.";
                 if (name.Equals("steam", StringComparison.OrdinalIgnoreCase)) return "PLEASE EXIT STEAM FIRST. IT CAN GET IN MY WAY.";

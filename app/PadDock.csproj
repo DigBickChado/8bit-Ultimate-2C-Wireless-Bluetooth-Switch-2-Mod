@@ -5,7 +5,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>PadDock</AssemblyName>
+    <AssemblyName>8Bitdo 2C Unlocker</AssemblyName>
+    <Description>Unofficial Switch 2 mod installer for the 8BitDo Ultimate 2C Wireless</Description>
     <ApplicationIcon>PadDock.ico</ApplicationIcon>
     <RootNamespace>PadDock</RootNamespace>
     <Version>0.1.0</Version>
