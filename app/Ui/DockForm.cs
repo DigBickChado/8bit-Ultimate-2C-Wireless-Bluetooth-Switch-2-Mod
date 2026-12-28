@@ -24,6 +24,7 @@ internal sealed class DockForm : Form, IReporter
         Text = "Rivet's Pad Dock  -  press M for music on/off"; BackColor = Color.Black; DoubleBuffered = true; KeyPreview = true;
         ClientSize = new Size(Scene.Width * 3, Scene.Height * 3); MinimumSize = new Size(Scene.Width + 40, Scene.Height + 60);
         StartPosition = FormStartPosition.CenterScreen;
+        using (var icon = typeof(DockForm).Assembly.GetManifestResourceStream("PadDock.ico")!) Icon = new Icon(icon);
         _timer.Tick += (_, _) => Step();
         Home(); _timer.Start();
     }
