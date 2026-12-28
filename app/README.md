@@ -6,7 +6,7 @@ A one-click Windows app for the 8BitDo Ultimate 2C Wireless (301B). All artwork,
 | --- | --- |
 | Mod controller | Updates 1.06-era firmware to 1.09, reads the whole controller twice for a backup, installs the mod, then reads it back. |
 | Put original firmware back | Restores stock 1.09 from that same controller's own backup. |
-| Check the USB dongle | Reads the dongle's version. Updating it is left to 8BitDo's own software. |
+| Check the USB dongle | Reads the dongle's version. Updating it is left to 8BitDo's own software; if that is missing or still zipped, the app walks you through getting it. |
 
 Backups and logs are kept in `%USERPROFILE%\PadDock`. Backups contain pairing keys, so keep them private. Nothing there is ever deleted by the app.
 
@@ -27,6 +27,6 @@ dotnet publish app/PadDock.csproj -c Release -r win-x64 --self-contained -p:Publ
 dotnet run --project app/tests -c Release -- private/controller-original.bin <8BitDo 1.09 .dat>
 ```
 
-`PadDock.exe --demo` rehearses the screens without opening any USB device.
+`PadDock.exe --demo` rehearses the screens without opening any USB device. Add `--no-software` to rehearse a PC without 8BitDo's software, or `--look-in <folder>` to search only that folder. Add `--online` to the tests to check the 1.09 download.
 
 The update stream was documented by [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and [GalaxyXYZ888/8bitdo-ultimate-2c-battery](https://github.com/GalaxyXYZ888/8bitdo-ultimate-2c-battery) (MIT). The app links Pad8Lab code and is GPL-3.0-or-later.

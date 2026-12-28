@@ -13,7 +13,12 @@ internal static class Program
         Application.EnableVisualStyles();
         // Backups hold pairing keys, so they stay in the user folder itself, which cloud tools do not sync by default.
         var home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PadDock");
-        Application.Run(new DockForm(home, args.Contains("--demo")));
+        bool demo = args.Contains("--demo");
+        // "--demo --no-software" rehearses a PC without 8BitDo's software; "--demo --look-in <folder>" searches only there.
+        int look = Array.IndexOf(args, "--look-in");
+        string[]? places = !demo ? null : args.Contains("--no-software") ? [] : look >= 0 && look + 1 < args.Length ? [args[look + 1]] : null;
+        if (demo) home = Path.Combine(home, "demo");
+        Application.Run(new DockForm(home, demo, new FirmwareStore(home, places)));
     }
 
     // Renders sample screens and tunes to files, without a window or any USB access.

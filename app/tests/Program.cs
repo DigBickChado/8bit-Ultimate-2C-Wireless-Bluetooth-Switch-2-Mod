@@ -90,6 +90,22 @@ try
     pad = new FakePad((byte[])original.Clone(), 109);
     Throws<OperationCanceledException>(() => Make(pad, Home(), ui, stop.Token).InstallMod(), "cancel"); Check(pad.Writes == 0, "cancel wrote nothing");
     Throws<DockException>(() => VendorUpdate.Build(new byte[0x12400]), "tampered 1.09 file");
+    // Finding 8BitDo's software: nothing there, still zipped, unpacked, and picked by hand.
+    var pc = Home(); var downloads = Path.Combine(pc, "Downloads"); Directory.CreateDirectory(downloads);
+    var finder = new FirmwareStore(Path.Combine(pc, "PadDock"), [downloads, Path.Combine(pc, "missing-folder")]);
+    Check(finder.OfficialSoftware() is null && finder.OfficialZip() is null, "clean PC finds nothing");
+    File.WriteAllText(Path.Combine(downloads, "8BitDo_Ultimate_Software_V2_Windows_V1.40.zip"), "");
+    Check(finder.OfficialSoftware() is null && finder.OfficialZip() is not null, "zip is recognised");
+    var unpacked = Path.Combine(downloads, "a", "b"); Directory.CreateDirectory(unpacked);
+    File.WriteAllText(Path.Combine(unpacked, FirmwareStore.OfficialExe), "");
+    Check(finder.OfficialSoftware() == Path.Combine(unpacked, FirmwareStore.OfficialExe), "unpacked copy is found");
+    var elsewhere = Path.Combine(pc, "Tools"); Directory.CreateDirectory(elsewhere); var picked = Path.Combine(elsewhere, FirmwareStore.OfficialExe);
+    File.WriteAllText(picked, ""); finder.Remember(picked);
+    Check(finder.OfficialSoftware() == picked, "picked copy is remembered");
+    File.Delete(picked); Check(finder.OfficialSoftware() == Path.Combine(unpacked, FirmwareStore.OfficialExe), "deleted pick is ignored");
+    Check(!FirmwareStore.IsOfficialExe(Path.Combine(downloads, "other.exe")), "other programs are refused");
+    if (args.Contains("--online"))
+        Check(FlashImage.Hash(new FirmwareStore(Home(), []).Controller109()) == FirmwareStore.ControllerPayloadHash, "1.09 downloads without 8BitDo's software");
     Console.WriteLine($"PASS: {passed} checks. No real device accessed.");
     return 0;
 }

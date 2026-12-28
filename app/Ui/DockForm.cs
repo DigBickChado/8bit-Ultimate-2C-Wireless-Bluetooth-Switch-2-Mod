@@ -11,16 +11,16 @@ internal sealed class DockForm : Form, IReporter
     private readonly Scene _scene = new();
     private readonly Chiptune _music = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
-    private readonly string _home; private readonly bool _demo;
+    private readonly string _home; private readonly bool _demo; private readonly FirmwareStore _store;
     private List<(string Label, Action Run)> _choices = [];
     private CancellationTokenSource? _cancel;
     private volatile bool _writing, _busy;
     private StreamWriter? _log;
     private double _shown;
 
-    public DockForm(string home, bool demo)
+    public DockForm(string home, bool demo, FirmwareStore store)
     {
-        _home = home; _demo = demo; _scene.Demo = demo;
+        _home = home; _demo = demo; _store = store; _scene.Demo = demo;
         Text = "Rivet's Pad Dock  -  press M for music on/off"; BackColor = Color.Black; DoubleBuffered = true; KeyPreview = true;
         ClientSize = new Size(Scene.Width * 3, Scene.Height * 3); MinimumSize = new Size(Scene.Width + 40, Scene.Height + 60);
         StartPosition = FormStartPosition.CenterScreen;
@@ -52,10 +52,39 @@ internal sealed class DockForm : Form, IReporter
     private void CheckDongle() => Run(d => d.CheckDongle() == DongleState.Current ? ("UP TO DATE!", "YOUR DONGLE ALREADY HAS VERSION 1.03.") : ("", ""), done =>
     {
         if (done.Title != "") { Finished(done); return; }
-        Show(Mood.Shop, "shop", "AN UPDATE IS READY",
-            "8BITDO'S OWN SOFTWARE IS THE SAFE WAY TO UPDATE A DONGLE. PICK THE ADAPTER THERE, NOT THE CONTROLLER.",
-            ("OPEN 8BITDO SOFTWARE", () => { Open(FirmwareStore.OfficialSoftware() ?? FirmwareStore.OfficialPage); AskDongle(); }), ("GO BACK", Home));
+        DongleUpdate();
     });
+
+    private void DongleUpdate(bool again = false)
+    {
+        if (_store.OfficialSoftware() is { } exe)
+            Show(Mood.Shop, "shop", "AN UPDATE IS READY",
+                "8BITDO'S OWN SOFTWARE IS THE SAFE WAY TO UPDATE A DONGLE. PICK THE ADAPTER THERE, NOT THE CONTROLLER.",
+                ("OPEN 8BITDO SOFTWARE", () => { if (Open(exe)) UpdateOpened(); }), ("GO BACK", Home));
+        else if (_store.OfficialZip() is { } zip)
+            Show(Mood.Shop, "shop", again ? "STILL ZIPPED UP!" : "IT'S STILL ZIPPED",
+                "I FOUND 8BITDO'S DOWNLOAD. RIGHT-CLICK IT, CHOOSE EXTRACT ALL, THEN COME BACK HERE.",
+                ("SHOW ME THE ZIP", () => Open("explorer.exe", $"/select,\"{zip}\"")), ("DONE, LOOK AGAIN", () => DongleUpdate(true)), ("FIND IT MYSELF", PickSoftware), ("GO BACK", Home));
+        else
+            Show(Mood.Shop, "shop", again ? "I CAN'T SEE IT YET" : "YOU NEED 8BITDO'S APP",
+                again ? "UNZIP IT IN DOWNLOADS OR ON YOUR DESKTOP AND TRY AGAIN, OR SHOW ME WHERE IT IS."
+                    : "YOUR DONGLE HAS AN UPDATE. GET ULTIMATE SOFTWARE V2 FOR WINDOWS FROM 8BITDO, UNZIP IT, THEN COME BACK.",
+                ("OPEN DOWNLOAD PAGE", () => Open(FirmwareStore.OfficialPage)), ("GOT IT, LOOK AGAIN", () => DongleUpdate(true)), ("FIND IT MYSELF", PickSoftware), ("GO BACK", Home));
+    }
+
+    private void UpdateOpened() => Show(Mood.Shop, "shop", "OVER TO 8BITDO",
+        "UPDATE THE ADAPTER IN THEIR WINDOW. WHEN IT'S DONE, CLOSE IT AND I'LL CHECK THE DONGLE AGAIN.",
+        ("CHECK DONGLE AGAIN", CheckDongle), ("BACK TO THE DOCK", Home));
+
+    private void PickSoftware()
+    {
+        using var dialog = new OpenFileDialog { Title = "Find " + FirmwareStore.OfficialExe, Filter = "8BitDo Ultimate Software V2|" + FirmwareStore.OfficialExe };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (!FirmwareStore.IsOfficialExe(dialog.FileName)) { Trouble("THAT'S NOT THE ONE", "PICK THE FILE CALLED 8BITDO ULTIMATE SOFTWARE V2.EXE."); return; }
+        try { _store.Remember(dialog.FileName); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Trouble("I COULDN'T SAVE THAT", "CHECK THAT YOUR PADDOCK FOLDER CAN BE WRITTEN TO."); return; }
+        DongleUpdate();
+    }
 
     private void Finished((string Title, string Text) done) => Show(Mood.Done, "win", done.Title, done.Text, ("BACK TO THE DOCK", Home));
 
@@ -82,8 +111,8 @@ internal sealed class DockForm : Form, IReporter
                 Directory.CreateDirectory(Path.Combine(_home, "logs"));
                 _log = new StreamWriter(Path.Combine(_home, "logs", $"{DateTime.Now:yyyyMMdd-HHmmss}.log")) { AutoFlush = true };
                 (string, string) done;
-                if (_demo) { Rehearse(cancel); done = ("DEMO COMPLETE!", "THAT WAS ONLY A REHEARSAL. NO CONTROLLER WAS TOUCHED."); }
-                else done = job(new Dock(new UsbPort(), _home, this, () => new FirmwareStore(_home).Controller109(), cancel));
+                if (_demo) { Rehearse(cancel); done = then is not null ? ("", "") : ("DEMO COMPLETE!", "THAT WAS ONLY A REHEARSAL. NO CONTROLLER WAS TOUCHED."); }
+                else done = job(new Dock(new UsbPort(), _home, this, _store.Controller109, cancel));
                 Ui(() => { Idle(); (then ?? Finished)(done); });
             }
             catch (NeedBackupException) { Ui(() => { Idle(); PickBackup(); }); }
@@ -225,6 +254,18 @@ internal sealed class DockForm : Form, IReporter
     }
     protected override void Dispose(bool disposing) { if (disposing) { _timer.Dispose(); _music.Dispose(); _scene.Dispose(); } base.Dispose(disposing); }
 
-    private static void Open(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true, WorkingDirectory = File.Exists(target) ? Path.GetDirectoryName(target)! : "" })?.Dispose();
+    private bool Open(string target, string arguments = "")
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(target, arguments) { UseShellExecute = true, WorkingDirectory = File.Exists(target) ? Path.GetDirectoryName(target)! : "" })?.Dispose();
+            return true;
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException)
+        {
+            Trouble("WINDOWS WOULDN'T OPEN IT", target == FirmwareStore.OfficialPage ? "GO TO APP.8BITDO.COM IN YOUR BROWSER AND GET ULTIMATE SOFTWARE V2." : "TRY OPENING IT YOURSELF FROM ITS FOLDER.");
+            return false;
+        }
+    }
     [DllImport("kernel32.dll")] private static extern uint SetThreadExecutionState(uint flags);
 }
