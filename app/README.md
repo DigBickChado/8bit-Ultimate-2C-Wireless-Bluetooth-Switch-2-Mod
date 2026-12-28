@@ -18,7 +18,7 @@ Backups and logs are kept in `%USERPROFILE%\PadDock`. Backups contain pairing ke
 - The app stops on battery power, or while Steam, GameSir Connect or 8BitDo's software is open. It can't be closed while it writes.
 - The dongle isn't written because the only documented update stream skips part of the image, and there is no known way to put a dongle into recovery mode on purpose.
 
-**Status:** tested against a simulated controller only. The update, automatic recovery-mode entry and restore in this app have not yet been run on real hardware.
+**Status:** on 2026-12-27 the backup, automatic recovery-mode entry, mod install and readback worked on one real controller already on 1.09. The 1.09 update and the restore have only been run against a simulated controller.
 
 ## Build and test
 
