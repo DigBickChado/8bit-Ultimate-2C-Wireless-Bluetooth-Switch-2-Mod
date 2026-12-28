@@ -23,7 +23,7 @@ After the mod, the rear switch's **BT** position connects to the Switch 2 and no
 1. Get the app. There is no ready-made download yet, so build it with the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) and Git on a 64-bit Windows PC:
 
    ```powershell
-   git clone -b feature/one-click-app https://github.com/DigBickChado/8bit-Ultimate-2C-Wireless-Bluetooth-Switch-2-Mod.git
+   git clone https://github.com/DigBickChado/8bit-Ultimate-2C-Wireless-Bluetooth-Switch-2-Mod.git
    cd 8bit-Ultimate-2C-Wireless-Bluetooth-Switch-2-Mod
    dotnet publish app/PadDock.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "build/8Bitdo 2C Unlocker"
    ```
