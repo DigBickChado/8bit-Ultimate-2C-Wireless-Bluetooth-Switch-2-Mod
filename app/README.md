@@ -1,0 +1,32 @@
+# Rivet's Pad Dock
+
+A one-click Windows app for the 8BitDo Ultimate 2C Wireless (301B). All artwork, characters and music are original and generated in code.
+
+| Job | What happens |
+| --- | --- |
+| Mod controller | Updates 1.06-era firmware to 1.09, reads the whole controller twice for a backup, installs the mod, then reads it back. |
+| Put original firmware back | Restores stock 1.09 from that same controller's own backup. |
+| Check the USB dongle | Reads the dongle's version. Updating it is left to 8BitDo's own software. |
+
+Backups and logs are kept in `%USERPROFILE%\PadDock`. Backups contain pairing keys, so keep them private. Nothing there is ever deleted by the app.
+
+## Safety
+
+- The mod and the restore use the project's existing `FlashImage` and `FlashWriter` without changes.
+- 8BitDo's 1.09 file is not included. It comes from an unpacked copy of Ultimate Software V2 in Downloads, or from 8BitDo's server, and must match a pinned SHA-256.
+- The 1.09 update sends the same 1,714 reports as 8BitDo's software. Until the last step, the controller keeps its old firmware.
+- The app stops on battery power, or while Steam, GameSir Connect or 8BitDo's software is open. It can't be closed while it writes.
+- The dongle isn't written because the only documented update stream skips part of the image, and there is no known way to put a dongle into recovery mode on purpose.
+
+**Status:** tested against a simulated controller only. The update, automatic recovery-mode entry and restore in this app have not yet been run on real hardware.
+
+## Build and test
+
+```powershell
+dotnet publish app/PadDock.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o build/PadDock
+dotnet run --project app/tests -c Release -- private/controller-original.bin <8BitDo 1.09 .dat>
+```
+
+`PadDock.exe --demo` rehearses the screens without opening any USB device.
+
+The update stream was documented by [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and [GalaxyXYZ888/8bitdo-ultimate-2c-battery](https://github.com/GalaxyXYZ888/8bitdo-ultimate-2c-battery) (MIT). The app links Pad8Lab code and is GPL-3.0-or-later.

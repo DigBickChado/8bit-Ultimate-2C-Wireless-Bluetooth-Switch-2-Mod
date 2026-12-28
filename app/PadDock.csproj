@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PadDock</AssemblyName>
+    <RootNamespace>PadDock</RootNamespace>
+    <Version>0.1.0</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;Engine/*.cs;Ui/*.cs" />
+    <Compile Include="../host/vendor/Pad8Lab/*.cs" Link="vendor/%(Filename)%(Extension)" />
+    <Compile Include="../host-flash/FlashImage.cs;../host-flash/FlashWriter.cs" Link="flash/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../firmware/full-301b-v1.json" LogicalName="full-301b-v1.json" />
+  </ItemGroup>
+</Project>
