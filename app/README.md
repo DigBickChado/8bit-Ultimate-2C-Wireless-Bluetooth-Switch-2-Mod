@@ -2,7 +2,7 @@
 
 Unofficial. Not made, endorsed or supported by 8BitDo or Nintendo.
 
-A one-click Windows app for the 8BitDo Ultimate 2C Wireless (301B). All artwork, characters and music are original and generated in code.
+A one-click Windows app for the 8BitDo Ultimate 2C Wireless controller, model 81HD (internal model 301B). To install and use it, start with the [main README](../README.md). All artwork, characters and music are original and generated in code.
 
 | Job | What happens |
 | --- | --- |

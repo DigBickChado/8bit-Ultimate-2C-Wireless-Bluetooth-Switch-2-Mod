@@ -1,5 +1,7 @@
 # Install on Windows and recover stock firmware
 
+This is the manual, command-line method for the 8BitDo Ultimate 2C Wireless, model 81HD (internal model 301B). For the one-click app, see the [main README](../README.md#install-with-the-app).
+
 Use one checkout per physical controller. Keep the original backup outside the checkout as well. Use the direct USB cable for all reads and writes. The receiver is a different device.
 
 ## 1. Prepare in normal USB mode
